@@ -23,6 +23,16 @@ what a consuming repo has to do about it:
 
 ## [Unreleased]
 
+### Changed
+
+- A write to the archive (`outlooks import` and the store's save and replace
+  paths) stops with an error when the archive is reached through a link that
+  is not there: a link on the archive's path whose target is gone, or a link
+  the repository declares in `.symlinks.toml` that the checkout has not made.
+  Before, such a checkout got a plain folder in the link's place and the write
+  landed there, off the shared copy. A new archive in a new folder is created
+  as before.
+
 ## [0.8.4] - 2026-11-16
 
 ### Security

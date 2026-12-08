@@ -334,3 +334,54 @@ def test_printable_escapes_control_characters_and_keeps_the_rest():
 
     assert printable("Café \U0001f600 – ok") == "Café \U0001f600 – ok"
     assert printable("a\x1b[2Jb\nc\x9bd\x7f") == "a\\x1b[2Jb\\x0ac\\x9bd\\x7f"
+
+
+# --- an archive behind a link that is not there ----------------------------------
+
+RECORD = """\
+[[symlink]]
+path = "linked"
+kind = "shared-drive"
+"""
+
+
+def test_writes_refuse_a_declared_link_this_checkout_has_not_made(tmp_path):
+    (tmp_path / ".symlinks.toml").write_text(RECORD, encoding="utf-8")
+    root = tmp_path / "linked" / "outlook"
+    message = load("inquiry.json")
+    with pytest.raises(store.StoreError, match="has not made it"):
+        store.save_message(message, root=root)
+    with pytest.raises(store.StoreError, match="has not made it"):
+        store.replace_message(message, root=root)
+    with pytest.raises(store.StoreError, match="has not made it"):
+        store.save_hits(load("hits-page.json"), "box@example.com", root=root)
+    # Nothing was made in the link's place, so making the link is not blocked.
+    assert not (tmp_path / "linked").exists()
+    # Once the link is there, the same write goes through it.
+    (tmp_path / "shared").mkdir()
+    (tmp_path / "linked").symlink_to(tmp_path / "shared")
+    path, written = store.save_message(message, root=root)
+    assert written and (tmp_path / "shared" / "outlook" / "messages").is_dir()
+
+
+def test_writes_refuse_a_link_whose_target_is_gone(tmp_path):
+    (tmp_path / "linked").symlink_to(tmp_path / "unmounted")
+    with pytest.raises(store.StoreError, match="target is not there"):
+        store.save_message(load("inquiry.json"), root=tmp_path / "linked" / "outlook")
+    archive = tmp_path / "archive"
+    archive.symlink_to(tmp_path / "unmounted")
+    with pytest.raises(store.StoreError, match="target is not there"):
+        store.save_message(load("inquiry.json"), root=archive)
+    assert not (tmp_path / "unmounted").exists()
+
+
+def test_a_new_archive_in_a_new_folder_is_still_made(tmp_path):
+    # No link is declared on its path, so a missing parent is only a new folder.
+    (tmp_path / ".symlinks.toml").write_text(RECORD, encoding="utf-8")
+    root = tmp_path / "data" / "outlook"
+    path, written = store.save_message(load("inquiry.json"), root=root)
+    assert written and path.parent == root / "messages"
+    # A record that does not parse declares nothing.
+    (tmp_path / ".symlinks.toml").write_text("not toml [", encoding="utf-8")
+    other = tmp_path / "linked" / "outlook"
+    assert store.save_message(load("inquiry.json"), root=other)[1]

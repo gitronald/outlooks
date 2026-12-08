@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -43,6 +45,10 @@ __all__ = [
 # hit's position in the page it came from.
 VOLATILE = ("isRead", "flag", "categories", "parentFolderId", "offset")
 
+# A repository's record of the links each checkout makes for itself: a list of
+# ``[[symlink]]`` tables, each with the link's ``path`` from the repository root.
+SYMLINK_RECORD = ".symlinks.toml"
+
 
 class StoreError(Exception):
     """A payload the store cannot take, or one that contradicts what it holds."""
@@ -50,6 +56,52 @@ class StoreError(Exception):
 
 def _root(root: Path | None) -> Path:
     return config.archive_dir() if root is None else root
+
+
+def _make_folder(folder: Path, root: Path) -> None:
+    """Make ``folder`` inside the archive at ``root``, with any parents it needs.
+
+    Refused when the archive is reached through a link that is not there. A
+    checkout without its link would otherwise get a plain folder in the link's
+    place, and the write would land there: off the shared copy, and in the way
+    of the link. Two cases are told apart from a new archive in a new folder:
+    a link on the archive's path whose target is gone, and a link the
+    repository declares in ``.symlinks.toml`` that this checkout has not made.
+    """
+    root = Path(os.path.abspath(root))
+    for path in (root, *root.parents):
+        if path.is_symlink() and not path.exists():
+            raise StoreError(
+                f"{path} is a link whose target is not there (a folder that is "
+                f"not mounted or synced?), and the archive is behind it. "
+                f"Nothing was written"
+            )
+    link = _missing_declared_link(root)
+    if link is not None:
+        raise StoreError(
+            f"{link} is declared as a link in {SYMLINK_RECORD} and this "
+            f"checkout has not made it, and the archive is behind it. Make the "
+            f"link first. Nothing was written"
+        )
+    folder.mkdir(parents=True, exist_ok=True)
+
+
+def _missing_declared_link(root: Path) -> Path | None:
+    """The declared link on the archive's path that does not exist, if any."""
+    project = config.settings().root
+    try:
+        with (project / SYMLINK_RECORD).open("rb") as f:
+            entries = tomllib.load(f).get("symlink", [])
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    for entry in entries if isinstance(entries, list) else []:
+        where = entry.get("path") if isinstance(entry, dict) else None
+        if not isinstance(where, str):
+            continue
+        link = Path(os.path.abspath(project / where))
+        if (link == root or link in root.parents) and not link.exists():
+            return link
+    return None
 
 
 def id_hash(internet_message_id: str) -> str:
@@ -78,7 +130,7 @@ def _dump(payload: Any) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def _write_once(path: Path, content: str) -> bool:
+def _write_once(path: Path, content: str, root: Path) -> bool:
     """Write ``content`` unless ``path`` holds it already; refuse a different one.
 
     Line endings don't count as a difference: a second read of an attachment can
@@ -89,7 +141,7 @@ def _write_once(path: Path, content: str) -> bool:
         if path.read_text(encoding="utf-8") == _lf(content):
             return False
         raise StoreError(f"{path} already holds a different version; not rewriting it")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    _make_folder(path.parent, root)
     path.write_text(content, encoding="utf-8")
     return True
 
@@ -108,7 +160,7 @@ def save_message(
     """
     _require_full(message)
     path = message_path(_message_id(message), root)
-    written = _write_once(path, _dump(stable(message)))
+    written = _write_once(path, _dump(stable(message)), _root(root))
     for n, text in enumerate(texts or [], start=1):
         written |= save_attachment_text(message, n, text, root)
     return path, written
@@ -133,7 +185,8 @@ def save_attachment_text(
     if not text.strip():
         raise StoreError(f"attachment text {n} is empty; not saving it")
     key = id_hash(_message_id(message))
-    return _write_once(_root(root) / "messages" / f"{key}.{n}.txt", text)
+    base = _root(root)
+    return _write_once(base / "messages" / f"{key}.{n}.txt", text, base)
 
 
 def replace_message(message: dict[str, Any], root: Path | None = None) -> bool:
@@ -148,7 +201,7 @@ def replace_message(message: dict[str, Any], root: Path | None = None) -> bool:
     content = _dump(stable(message))
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return False
-    path.parent.mkdir(parents=True, exist_ok=True)
+    _make_folder(path.parent, _root(root))
     path.write_text(content, encoding="utf-8")
     return True
 
@@ -212,7 +265,7 @@ def save_hits(
         added += added_here
         if not added_here:
             continue
-        _write_jsonl(path, rows)
+        _write_jsonl(path, rows, base)
     return {"added": added, "known": known}
 
 
@@ -267,13 +320,13 @@ def replace_hits(
         if not rows:
             path.unlink(missing_ok=True)
             continue
-        _write_jsonl(path, rows)
+        _write_jsonl(path, rows, _root(root))
     return changes
 
 
-def _write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+def _write_jsonl(path: Path, rows: list[dict[str, Any]], root: Path) -> None:
     rows.sort(key=lambda r: (r.get("receivedDateTime", ""), r["internetMessageId"]))
-    path.parent.mkdir(parents=True, exist_ok=True)
+    _make_folder(path.parent, root)
     path.write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
         encoding="utf-8",
