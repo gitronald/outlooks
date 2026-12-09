@@ -67,7 +67,8 @@ choice.
 ### In CI
 
 `outlooks doctor` makes no connector call, so CI can run it. It checks what
-the repo commits: the `[tool.outlooks]` table, the profile, the archive, and,
+the repo commits: the `[tool.outlooks]` table, the profile, the archive
+(where the repo commits one; a missing archive passes), and,
 under `.claude/`, the hook script, `settings.json`, and the skill stub. Run
 locally, it also reads `.claude/settings.local.json` and the user's own
 `settings.json`, and fails on any other hook there that captures the
