@@ -23,6 +23,37 @@ what a consuming repo has to do about it:
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+### Added
+
+- `outlooks config <key>` prints one setting's effective value and nothing
+  else (`outlooks config archive_dir`), so a script or a skill step can pass
+  it to another command. An unset setting prints an empty line, a list prints
+  one entry a line, and an unknown key exits 2. `outlooks config` alone prints
+  the table as before.
+
+### Changed
+
+- A write to the archive (`outlooks import` and the store's save and replace
+  paths) stops with an error when the archive is reached through a link that
+  is not there: a link on the archive's path whose target is gone, or a link
+  the repository declares in `.symlinks.toml` that the checkout has not made.
+  Before, such a checkout got a plain folder in the link's place and the write
+  landed there, off the shared copy. A new archive in a new folder is created
+  as before.
+- The skill no longer assumes the archive is committed. It commits the
+  archive only where git already tracks files under `archive_dir`. An ignored
+  folder, one outside the repository, and a new archive nobody has committed
+  yet are all local: the sweep, lookup, and window steps that said to commit
+  the archive now say to commit it where the repo tracks it, and the connector
+  reference gains a section, "Is the archive committed?", with the one git
+  command that answers it. The skill's description and the package's
+  docstrings call it a write-once archive. No setting or file format
+  changes. A repo that already commits its archive needs to do
+  nothing; a new repo that wants its archive in git makes the first commit of
+  it by hand.
+
 ## [0.8.4] - 2026-11-16
 
 ### Security

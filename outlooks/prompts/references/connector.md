@@ -43,7 +43,8 @@ tooling reads nothing else. Run it first; the names below refer to its keys.
 - **Archive:** `archive_dir`, holding `hits/{mailbox}/{YYYY-MM}.jsonl` (every
   search hit), `messages/{id-hash}.json` (+ `{id-hash}.{n}.txt` per
   attachment text), and `coverage.csv` (the window pulls that ran to
-  completion). Committed. See [Keep what the connector
+  completion). Committed where the repo tracks it; see [Is the archive
+  committed?](#is-the-archive-committed) and [Keep what the connector
   returns](#keep-what-the-connector-returns). `{cli} hash <internetMessageId>`
   prints a message's `{id-hash}`.
 - **Captures:** `captured_dir` (gitignored). A PostToolUse hook
@@ -65,6 +66,38 @@ tooling reads nothing else. Run it first; the names below refer to its keys.
   resolve, how the sweep classifies, what filing means, and what its records
   assert. When it is unset, `{cli} doc profile-template` lists what a profile
   would answer; ask the operator rather than guessing those answers.
+
+## Is the archive committed?
+
+Only where git already tracks files in it. Ask git before the first commit
+step of a run:
+
+```bash
+git ls-files -- "$({cli} config archive_dir)/" | head -1
+```
+
+Keep the trailing slash: it asks for files inside the folder, so a tracked
+link to a folder elsewhere does not count as a tracked archive.
+
+- **It prints a file: the archive is committed.** Every step that says to
+  commit the archive applies as written.
+- **It prints nothing, or an error: the archive is local.** That covers an
+  ignored folder, a folder outside the repository (for example behind a link
+  to a synced folder), and a new archive nobody has committed yet. Skip the
+  archive in every commit step, never stage it (with or without
+  `git add -f`), and never copy it into a tracked folder. Commit the rest of
+  what the step names (the ledger, what filing changed), and say in the
+  report that the archive was left uncommitted.
+
+A new archive is local until the operator commits it themselves. A mailbox
+may be personal, and a repo may not have ignored the folder yet, so the first
+commit of an archive is the operator's decision and never a step of this
+skill. If the folder is neither tracked nor ignored, say so in the report:
+the operator either commits it or adds it to `.gitignore`.
+
+Nothing else changes for a local archive. `import` has already written every
+file to disk, so a stopped run loses nothing, and `{cli} coverage`, `{cli}
+due`, and the next sweep read the files on disk, not git.
 
 ## Keep what the connector returns
 

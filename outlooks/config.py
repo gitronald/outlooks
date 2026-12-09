@@ -18,7 +18,8 @@ list key takes a comma-separated value):
   mail system's bounce address, whose mail is a notice to us whoever it is
   addressed to.
 - ``decision_tag`` (none): the subject tag our decision letters carry.
-- ``archive_dir`` (``data/outlook``): the committed archive.
+- ``archive_dir`` (``data/outlook``): the write-once archive, committed
+  where the repo tracks it and left local where the repo ignores it.
 - ``captured_dir`` (``temp/outlook/captured``): where the capture hook writes.
 - ``scratch_dir`` (``temp/outlook``): worklists and subagent reports.
 - ``timezone`` (``America/Los_Angeles``): the zone dates are reported in.
@@ -293,7 +294,7 @@ def is_notice_sender(address: str) -> bool:
 
 
 def archive_dir() -> Path:
-    """The committed archive: ``hits/``, ``messages/``, ``coverage.csv``."""
+    """The write-once archive: ``hits/``, ``messages/``, ``coverage.csv``."""
     return settings().archive_dir
 
 

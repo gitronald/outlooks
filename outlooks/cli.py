@@ -776,15 +776,36 @@ def hook(
     raise typer.Exit(0 if now.ok else 1)
 
 
+def _bare(value: object) -> str:
+    """A setting as a script reads it: empty when unset, a list one entry a line."""
+    if value is None:
+        return ""
+    if isinstance(value, tuple):
+        return "\n".join(str(entry) for entry in value)
+    return str(getattr(value, "key", value))  # a ZoneInfo prints as its name
+
+
 @app.command("config")
-def config_() -> None:
+def config_(
+    key: Annotated[
+        str | None,
+        typer.Argument(help="Print this one setting's bare value: empty when unset."),
+    ] = None,
+) -> None:
     """Print the effective settings and where each came from."""
     from outlooks import config
 
     s = config.settings()
+    if key is not None:
+        if key not in config.KEYS:
+            names = ", ".join(config.KEYS)
+            typer.echo(f"no setting named {key}; one of: {names}", err=True)
+            raise typer.Exit(2)
+        typer.echo(_bare(getattr(s, key)))
+        return
     typer.echo(f"table: {s.source or '(none: defaults)'}")
-    for key, value, origin in config.describe():
-        typer.echo(f"{key:15} {value}  [{origin}]")
+    for name, value, origin in config.describe():
+        typer.echo(f"{name:15} {value}  [{origin}]")
 
 
 @app.command()

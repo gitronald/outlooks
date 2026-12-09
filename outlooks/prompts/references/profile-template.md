@@ -81,7 +81,8 @@ history belongs.
 - The order of its steps, what each refuses to repeat, and when the ledger
   row is written relative to them.
 - What has to be rebuilt or refreshed after the last candidate is filed,
-  and what gets committed with the ledger and the archive.
+  and what gets committed with the ledger and, where the repo tracks it,
+  the archive.
 
 ## 6. Cross-checks
 

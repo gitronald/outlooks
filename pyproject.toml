@@ -1,6 +1,6 @@
 [project]
 name = "outlooks"
-version = "0.8.4"
+version = "0.9.0"
 description = "Archive and read an Outlook mailbox through the Microsoft 365 connector, with the Claude Code skill that drives it."
 authors = [
     {name = "gitronald", email = "gitronald@users.noreply.github.com"}
@@ -24,7 +24,7 @@ outlooks = "outlooks.host:HOST"
 
 # repotemplates release stamp, set by init.sh and install-template; inert to consumers.
 [tool.repotemplates]
-version = "0.15.0"
+version = "0.21.1"
 
 [build-system]
 requires = ["hatchling"]
