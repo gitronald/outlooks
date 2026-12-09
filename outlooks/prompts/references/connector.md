@@ -43,7 +43,8 @@ tooling reads nothing else. Run it first; the names below refer to its keys.
 - **Archive:** `archive_dir`, holding `hits/{mailbox}/{YYYY-MM}.jsonl` (every
   search hit), `messages/{id-hash}.json` (+ `{id-hash}.{n}.txt` per
   attachment text), and `coverage.csv` (the window pulls that ran to
-  completion). Committed. See [Keep what the connector
+  completion). Committed where the repo tracks it; see [Is the archive
+  committed?](#is-the-archive-committed) and [Keep what the connector
   returns](#keep-what-the-connector-returns). `{cli} hash <internetMessageId>`
   prints a message's `{id-hash}`.
 - **Captures:** `captured_dir` (gitignored). A PostToolUse hook
@@ -65,6 +66,30 @@ tooling reads nothing else. Run it first; the names below refer to its keys.
   resolve, how the sweep classifies, what filing means, and what its records
   assert. When it is unset, `{cli} doc profile-template` lists what a profile
   would answer; ask the operator rather than guessing those answers.
+
+## Is the archive committed?
+
+The repo decides, by whether git tracks `archive_dir`. Ask git before the
+first commit step of a run:
+
+```bash
+git check-ignore -q "$({cli} config | awk '$1 == "archive_dir" {print $2}')"; echo $?
+```
+
+- `1`: git tracks the folder. **The archive is committed.** Every step that
+  says to commit the archive applies as written.
+- `0` (the folder is ignored) or `128` (it lies outside the repository, for
+  example behind a link to a synced folder): **the archive is local.** A repo
+  keeps it out of git on purpose, usually because the mailbox is personal or
+  the archive lives on a shared drive. Skip the archive in every commit step,
+  never stage it with `git add -f`, and never copy it into a tracked folder.
+  Commit the rest of what the step names (the ledger, what filing changed),
+  and say in the report that the archive was left uncommitted because the
+  repo ignores it.
+
+Nothing else changes for a local archive. `import` has already written every
+file to disk, so a stopped run loses nothing, and `{cli} coverage`, `{cli}
+due`, and the next sweep read the files on disk, not git.
 
 ## Keep what the connector returns
 

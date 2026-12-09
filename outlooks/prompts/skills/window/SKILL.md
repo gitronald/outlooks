@@ -113,7 +113,9 @@ sizing in step 2 and the planner below do not apply.
    response of no known shape): it is never read as an empty window, so
    call that page again.
 5. **Step `pull-report`.** `{cli} coverage` and report what closed and what remains. Commit the
-   archive (hits and `coverage.csv`).
+   archive (hits and `coverage.csv`) where the repo tracks it; where it does
+   not, the files on disk are the record and no commit step below applies
+   to the archive (`{cli} doc connector`, "Is the archive committed?").
 
 Full reads are not part of this mode unless the operator asks for them
 ("download all of August"; see [Read a whole range in
@@ -295,8 +297,8 @@ directly with the pager brief, because `batches` skips covered windows.
    remainder is just over eight batches, rebuild it with `--per 11` or 12
    so it fits in one round rather than leaving a second round of
    stragglers (still well under the twenty reads that fill a reader).
-   Commit the archive's `messages/` after each round's import, so a stopped
-   run loses nothing.
+   Where the repo tracks the archive, commit its `messages/` after each
+   round's import, so a stopped run loses nothing.
 5. **Step `read-audit`.** **Check the period's attachments** with
    `{cli} audit <year> --sweep <file>`: it lists attachments no capture
    ever tried (a reader skipped it, or stopped partway through a message)
@@ -307,7 +309,8 @@ directly with the pager brief, because `batches` skips covered windows.
    note for is counted under `binary`, not listed as missing.
    `import` refuses a read of an image attachment (`REFUSED attachment read
    (an image attachment)`); that line means a reader broke the brief, and
-   nothing was filed for it. Commit the archive's `messages/`.
+   nothing was filed for it. Commit the archive's `messages/` where the repo
+   tracks it.
 
 ### What is settled about the readers
 

@@ -234,7 +234,8 @@ was skipped (counts by kind), what the operator still has to do by hand
 and any registry hygiene the matching turned up, such as a stale address.
 Flag hygiene issues; don't fix them unasked. Run `{cli} import` once more, so anything
 read during filing is archived, and say how much mail the sweep archived
-(pages and full messages). Offer to commit the ledger, the archive, and
+(pages and full messages). Offer to commit the ledger, the archive where the
+repo tracks it (`{cli} doc connector`, "Is the archive committed?"), and
 whatever the filing step changed.
 
 ## Running on a schedule

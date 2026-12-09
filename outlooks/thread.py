@@ -5,7 +5,7 @@ hit never read in full has none, so it joins by its normalized subject
 (``classify.thread_subject``) and is marked as matched by subject; so does
 every message of the thread when the message itself was never read in full.
 
-Read-only, and offline: only the committed archive.
+Read-only, and offline: only the archive on disk.
 
 Internal: not part of the Python API a consuming repo may import (the
 README's "Python API" lists what is). The CLI is this module's interface.

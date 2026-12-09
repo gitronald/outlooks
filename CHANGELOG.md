@@ -32,6 +32,14 @@ what a consuming repo has to do about it:
   Before, such a checkout got a plain folder in the link's place and the write
   landed there, off the shared copy. A new archive in a new folder is created
   as before.
+- The skill no longer assumes the archive is committed. A repo that keeps
+  `archive_dir` out of git (an ignored folder, or one outside the repository)
+  has a local archive: the sweep, lookup, and window steps that said to commit
+  the archive now say to commit it where the repo tracks it, and the connector
+  reference gains a section, "Is the archive committed?", with the one git
+  command that answers it. The skill's description and the package's
+  docstrings call it a write-once archive. No command, setting, or file
+  format changes, and a repo that commits its archive needs to do nothing.
 
 ## [0.8.4] - 2026-11-16
 

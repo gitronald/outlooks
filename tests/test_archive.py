@@ -1,4 +1,4 @@
-"""Tests for the committed Outlook archive: store, detail, classify.
+"""Tests for the write-once Outlook archive: store, detail, classify.
 
 Fixtures are synthetic messages shaped like the connector's own output: an
 inquiry, a system sender's notice, one of our decision mails (body

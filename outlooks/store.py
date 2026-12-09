@@ -1,4 +1,4 @@
-"""The committed Outlook archive (``config.archive_dir()``, ``data/outlook/`` here).
+"""The write-once Outlook archive (``config.archive_dir()``, ``data/outlook/`` here).
 
 Two immutable tiers, filled from the Microsoft 365 connector's output:
 

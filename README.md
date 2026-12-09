@@ -6,8 +6,8 @@ connector, and ship the Claude Code skill that drives it.
 The connector is only reachable from an interactive Claude Code session, so
 this package never talks to Microsoft itself. A PostToolUse hook writes every
 `outlook_email_search` and `read_resource` result verbatim to a captures
-directory; `outlooks import` files those captures into a committed, write-once
-archive, and records every date window whose pages were all captured as
+directory; `outlooks import` files those captures into a write-once archive
+(committed, unless the repo keeps it out of git), and records every date window whose pages were all captured as
 covered. The skill (`/outlooks`) tells an agent how to search, page, and read
 the mailbox so that the archive fills itself.
 
