@@ -23,6 +23,13 @@ what a consuming repo has to do about it:
 
 ## [Unreleased]
 
+### Added
+
+- `outlooks config <key>` prints one setting's effective value and nothing
+  else (`outlooks config archive_dir`), so a script or a skill step can pass
+  it to another command. An unknown key exits 2. `outlooks config` alone
+  prints the table as before.
+
 ### Changed
 
 - A write to the archive (`outlooks import` and the store's save and replace

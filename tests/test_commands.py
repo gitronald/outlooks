@@ -100,6 +100,18 @@ def test_cli_config_prints_the_effective_settings():
     assert "render_label    Message  [default]" in result.output
 
 
+def test_cli_config_prints_one_setting_as_its_bare_value():
+    result = runner.invoke(app, ["config", "archive_dir"])
+    assert result.exit_code == 0, result.output
+    assert result.output == f"{config.archive_dir()}\n"
+
+
+def test_cli_config_refuses_a_setting_it_does_not_have():
+    result = runner.invoke(app, ["config", "archive"])
+    assert result.exit_code == 2
+    assert "no setting named archive" in result.output
+
+
 def test_cli_split_and_check_round_trip(tmp_path):
     scratch = config.scratch_dir()
     scratch.mkdir(parents=True, exist_ok=True)

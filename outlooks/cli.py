@@ -777,10 +777,22 @@ def hook(
 
 
 @app.command("config")
-def config_() -> None:
+def config_(
+    key: Annotated[
+        str | None,
+        typer.Argument(help="Print this one setting's value and nothing else."),
+    ] = None,
+) -> None:
     """Print the effective settings and where each came from."""
     from outlooks import config
 
+    if key is not None:
+        values = {k: value for k, value, _ in config.describe()}
+        if key not in values:
+            typer.echo(f"no setting named {key}; one of: {', '.join(values)}", err=True)
+            raise typer.Exit(2)
+        typer.echo(values[key])
+        return
     s = config.settings()
     typer.echo(f"table: {s.source or '(none: defaults)'}")
     for key, value, origin in config.describe():

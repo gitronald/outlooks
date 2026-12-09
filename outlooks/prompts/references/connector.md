@@ -73,7 +73,7 @@ Only where git already tracks files in it. Ask git before the first commit
 step of a run:
 
 ```bash
-git ls-files -- "$({cli} config | awk '$1 == "archive_dir" {print $2}')" | head -1
+git ls-files -- "$({cli} config archive_dir)" | head -1
 ```
 
 - **It prints a file: the archive is committed.** Every step that says to
