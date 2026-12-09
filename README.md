@@ -7,9 +7,10 @@ The connector is only reachable from an interactive Claude Code session, so
 this package never talks to Microsoft itself. A PostToolUse hook writes every
 `outlook_email_search` and `read_resource` result verbatim to a captures
 directory; `outlooks import` files those captures into a write-once archive
-(committed, unless the repo keeps it out of git), and records every date window whose pages were all captured as
-covered. The skill (`/outlooks`) tells an agent how to search, page, and read
-the mailbox so that the archive fills itself.
+(committed, unless the repo keeps it out of git), and records every date
+window whose pages were all captured as covered. The skill (`/outlooks`)
+tells an agent how to search, page, and read the mailbox so that the archive
+fills itself.
 
 ## Install
 
@@ -228,7 +229,7 @@ so one repair never rewrites anything else that differs.
 | `outlooks save <payload>` | archive a hand-saved payload (sessions use `import`) |
 | `outlooks hash <id>` | a message's archive file stem |
 | `outlooks hook [--apply]` | check or wire the capture hook |
-| `outlooks config [<key>]` | the effective settings, or one setting's bare value |
+| `outlooks config [<key>]` | the effective settings, or one setting's bare value (empty when unset) |
 | `outlooks doctor` | settings, profile, archive, hook, and skill stub in one read-only pass; exit 1 if any check fails |
 | `outlooks skill`, `outlooks doc`, `outlooks install`, `outlooks permissions` | the skill, its documents, the stub, and its permission profile ([pkgskills](https://github.com/gitronald/pkgskills)) |
 

@@ -73,8 +73,11 @@ Only where git already tracks files in it. Ask git before the first commit
 step of a run:
 
 ```bash
-git ls-files -- "$({cli} config archive_dir)" | head -1
+git ls-files -- "$({cli} config archive_dir)/" | head -1
 ```
+
+Keep the trailing slash: it asks for files inside the folder, so a tracked
+link to a folder elsewhere does not count as a tracked archive.
 
 - **It prints a file: the archive is committed.** Every step that says to
   commit the archive applies as written.

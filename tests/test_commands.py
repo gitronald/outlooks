@@ -106,6 +106,24 @@ def test_cli_config_prints_one_setting_as_its_bare_value():
     assert result.output == f"{config.archive_dir()}\n"
 
 
+def test_cli_config_prints_an_unset_setting_as_an_empty_line():
+    assert config.settings().profile is None
+    assert not config.settings().sweep_cadence
+    for key in ("profile", "sweep_cadence"):
+        result = runner.invoke(app, ["config", key])
+        assert result.exit_code == 0, result.output
+        assert result.output == "\n"
+
+
+def test_cli_config_prints_a_list_one_entry_a_line_and_the_zone_by_name():
+    own = config.settings().own_addresses
+    assert own
+    result = runner.invoke(app, ["config", "own_addresses"])
+    assert result.output == "\n".join(own) + "\n"
+    result = runner.invoke(app, ["config", "timezone"])
+    assert result.output == f"{config.settings().timezone.key}\n"
+
+
 def test_cli_config_refuses_a_setting_it_does_not_have():
     result = runner.invoke(app, ["config", "archive"])
     assert result.exit_code == 2

@@ -27,8 +27,9 @@ what a consuming repo has to do about it:
 
 - `outlooks config <key>` prints one setting's effective value and nothing
   else (`outlooks config archive_dir`), so a script or a skill step can pass
-  it to another command. An unknown key exits 2. `outlooks config` alone
-  prints the table as before.
+  it to another command. An unset setting prints an empty line, a list prints
+  one entry a line, and an unknown key exits 2. `outlooks config` alone prints
+  the table as before.
 
 ### Changed
 
@@ -46,8 +47,8 @@ what a consuming repo has to do about it:
   the archive now say to commit it where the repo tracks it, and the connector
   reference gains a section, "Is the archive committed?", with the one git
   command that answers it. The skill's description and the package's
-  docstrings call it a write-once archive. No command, setting, or file
-  format changes. A repo that already commits its archive needs to do
+  docstrings call it a write-once archive. No setting or file format
+  changes. A repo that already commits its archive needs to do
   nothing; a new repo that wants its archive in git makes the first commit of
   it by hand.
 

@@ -79,7 +79,8 @@ sizing in step 2 and the planner below do not apply.
 
    **Beside another session.** The captures directory is shared, so
    `import` in either session files both sessions' pages and reads
-   (harmless: it is idempotent). Commit only your own range — the
+   (harmless: it is idempotent). Where the repo tracks the archive, commit
+   only your own range — the
    `hits/{mailbox}/YYYY-MM.jsonl` files for your months and, after checking
    that `git diff` of `coverage.csv` holds only your rows, the coverage
    file — and leave the archive's `messages/` to the session that read
@@ -113,9 +114,8 @@ sizing in step 2 and the planner below do not apply.
    response of no known shape): it is never read as an empty window, so
    call that page again.
 5. **Step `pull-report`.** `{cli} coverage` and report what closed and what remains. Commit the
-   archive (hits and `coverage.csv`) where the repo tracks it; where it does
-   not, the files on disk are the record and no commit step below applies
-   to the archive (`{cli} doc connector`, "Is the archive committed?").
+   archive (hits and `coverage.csv`) where the repo tracks it (`{cli} doc
+   connector`, "Is the archive committed?").
 
 Full reads are not part of this mode unless the operator asks for them
 ("download all of August"; see [Read a whole range in
@@ -219,8 +219,8 @@ the captures.
    share boundary messages and totals sum past the range, and
    `totalResultCount` counts folder copies. The proof needs the captures
    (gitignored); `coverage.csv` and `{cli} coverage` are the durable
-   record. Then commit the archive as in step 5 of [Pull a
-   window](#pull-a-window).
+   record. Then commit the archive, where the repo tracks it, as in step 5
+   of [Pull a window](#pull-a-window).
 
 The planner is for mail not yet covered. A **re-pull** of a covered range
 (to refresh stale uris before a bulk read, step 1 below) pages its windows
