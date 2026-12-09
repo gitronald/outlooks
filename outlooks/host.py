@@ -33,7 +33,7 @@ MODES = ("lookup", "sweep", "window")
 
 DESCRIPTION = (
     "Read an Outlook mailbox (a shared, delegated, or personal one) through the "
-    "Microsoft 365 connector, and keep everything it returns in a committed "
+    "Microsoft 365 connector, and keep everything it returns in a write-once "
     "archive. Three modes: look up the full correspondence with one or more "
     "people, both directions (lookup); find and classify what is new since the "
     "last run, then file what the operator approves (sweep); page every message "

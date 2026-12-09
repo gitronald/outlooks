@@ -123,8 +123,9 @@ messages it never classified.
 **Archive what it read, though.** Run `{cli} import` once the reads are done
 (see `{cli} doc connector`). That is additive and immutable — it adds no
 ledger row and changes nothing the sweep reads — and it means a lookup run
-for one question leaves the evidence behind for the next one. Mention the
-archived files when offering to commit.
+for one question leaves the evidence behind for the next one. Where the repo
+tracks the archive (`{cli} doc connector`, "Is the archive committed?"),
+mention the archived files when offering to commit.
 
 ## Running a lookup through subagents
 

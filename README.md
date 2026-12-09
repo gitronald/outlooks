@@ -6,10 +6,11 @@ connector, and ship the Claude Code skill that drives it.
 The connector is only reachable from an interactive Claude Code session, so
 this package never talks to Microsoft itself. A PostToolUse hook writes every
 `outlook_email_search` and `read_resource` result verbatim to a captures
-directory; `outlooks import` files those captures into a committed, write-once
-archive, and records every date window whose pages were all captured as
-covered. The skill (`/outlooks`) tells an agent how to search, page, and read
-the mailbox so that the archive fills itself.
+directory; `outlooks import` files those captures into a write-once archive
+(committed, unless the repo keeps it out of git), and records every date
+window whose pages were all captured as covered. The skill (`/outlooks`)
+tells an agent how to search, page, and read the mailbox so that the archive
+fills itself.
 
 ## Install
 
@@ -148,7 +149,8 @@ from March 8, and not at all from March 15. Unset, nothing is
 scheduled. `uv run outlooks due` reads it (see the sweep skill's scheduled
 run).
 
-`uv run outlooks config` prints the effective values and where each came from.
+`uv run outlooks config` prints the effective values and where each came from,
+and `uv run outlooks config archive_dir` prints one value alone, for a script.
 The `profile` is repo-owned prose the skill reads for what this package cannot
 know: where a name resolves, how the sweep classifies, what filing a candidate
 means, and which of the repo's own records a message can contradict. `uv run
@@ -227,7 +229,7 @@ so one repair never rewrites anything else that differs.
 | `outlooks save <payload>` | archive a hand-saved payload (sessions use `import`) |
 | `outlooks hash <id>` | a message's archive file stem |
 | `outlooks hook [--apply]` | check or wire the capture hook |
-| `outlooks config` | the effective settings |
+| `outlooks config [<key>]` | the effective settings, or one setting's bare value (empty when unset) |
 | `outlooks doctor` | settings, profile, archive, hook, and skill stub in one read-only pass; exit 1 if any check fails |
 | `outlooks skill`, `outlooks doc`, `outlooks install`, `outlooks permissions` | the skill, its documents, the stub, and its permission profile ([pkgskills](https://github.com/gitronald/pkgskills)) |
 
