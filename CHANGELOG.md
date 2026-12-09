@@ -23,6 +23,8 @@ what a consuming repo has to do about it:
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
 ### Added
 
 - `outlooks config <key>` prints one setting's effective value and nothing
