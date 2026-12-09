@@ -69,23 +69,28 @@ tooling reads nothing else. Run it first; the names below refer to its keys.
 
 ## Is the archive committed?
 
-The repo decides, by whether git tracks `archive_dir`. Ask git before the
-first commit step of a run:
+Only where git already tracks files in it. Ask git before the first commit
+step of a run:
 
 ```bash
-git check-ignore -q "$({cli} config | awk '$1 == "archive_dir" {print $2}')"; echo $?
+git ls-files -- "$({cli} config | awk '$1 == "archive_dir" {print $2}')" | head -1
 ```
 
-- `1`: git tracks the folder. **The archive is committed.** Every step that
-  says to commit the archive applies as written.
-- `0` (the folder is ignored) or `128` (it lies outside the repository, for
-  example behind a link to a synced folder): **the archive is local.** A repo
-  keeps it out of git on purpose, usually because the mailbox is personal or
-  the archive lives on a shared drive. Skip the archive in every commit step,
-  never stage it with `git add -f`, and never copy it into a tracked folder.
-  Commit the rest of what the step names (the ledger, what filing changed),
-  and say in the report that the archive was left uncommitted because the
-  repo ignores it.
+- **It prints a file: the archive is committed.** Every step that says to
+  commit the archive applies as written.
+- **It prints nothing, or an error: the archive is local.** That covers an
+  ignored folder, a folder outside the repository (for example behind a link
+  to a synced folder), and a new archive nobody has committed yet. Skip the
+  archive in every commit step, never stage it (with or without
+  `git add -f`), and never copy it into a tracked folder. Commit the rest of
+  what the step names (the ledger, what filing changed), and say in the
+  report that the archive was left uncommitted.
+
+A new archive is local until the operator commits it themselves. A mailbox
+may be personal, and a repo may not have ignored the folder yet, so the first
+commit of an archive is the operator's decision and never a step of this
+skill. If the folder is neither tracked nor ignored, say so in the report:
+the operator either commits it or adds it to `.gitignore`.
 
 Nothing else changes for a local archive. `import` has already written every
 file to disk, so a stopped run loses nothing, and `{cli} coverage`, `{cli}
