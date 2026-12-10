@@ -32,6 +32,7 @@ README's "Python API" lists what is). The CLI is this module's interface.
 
 from __future__ import annotations
 
+from importlib import metadata
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
@@ -89,6 +90,34 @@ def _mailbox(mailbox: str | None) -> str:
         return (mailbox or config.archive_mailbox()).lower()
     except config.ConfigError as e:
         raise _fail(e) from None
+
+
+def _version() -> str:
+    try:
+        return metadata.version("outlooks")
+    except metadata.PackageNotFoundError:
+        return "0+unknown"
+
+
+def _version_callback(value: bool) -> None:
+    """Print `outlooks X.Y.Z` on one plain line and exit."""
+    if value:
+        typer.echo(f"outlooks {_version()}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _root(
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        callback=_version_callback,
+        is_eager=True,
+        help="Show the installed outlooks version and exit.",
+    ),
+) -> None:
+    pass
 
 
 @app.command("import")
