@@ -271,6 +271,7 @@ COMMANDS = {
     "split",
     "thread",
     "totals",
+    "uninstall",
     "uri",
     "windows",
     "worklist",

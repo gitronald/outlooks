@@ -23,6 +23,17 @@ what a consuming repo has to do about it:
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-30
+
+### Added
+
+- `outlooks --version` and `outlooks -V` print `outlooks <version>` on one plain line and exit, before any other option or command is read.
+- `outlooks uninstall --local` lists the generated skill files it would remove, and `--yes` removes them. It comes from pkgskills.
+
+### Changed
+
+- Requires pkgskills 0.8.0 or later, the release that has `uninstall`.
+
 ## [0.9.0] - 2026-12-09
 
 ### Added

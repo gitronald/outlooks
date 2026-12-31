@@ -232,7 +232,7 @@ so one repair never rewrites anything else that differs.
 | `outlooks hook [--apply]` | check or wire the capture hook |
 | `outlooks config [<key>]` | the effective settings, or one setting's bare value (empty when unset) |
 | `outlooks doctor` | settings, profile, archive, hook, and skill stub in one read-only pass; exit 1 if any check fails |
-| `outlooks skill`, `outlooks doc`, `outlooks install`, `outlooks permissions` | the skill, its documents, the stub, and its permission profile ([pkgskills](https://github.com/gitronald/pkgskills)) |
+| `outlooks skill`, `outlooks doc`, `outlooks install`, `outlooks uninstall`, `outlooks permissions` | the skill, its documents, the stub, removing it (a list until `--yes`), and its permission profile ([pkgskills](https://github.com/gitronald/pkgskills)) |
 
 The sweep presents candidates at step `approval`; lookup widens an incomplete
 search at step `widen`. Cite these step names in a repo's own skills.
