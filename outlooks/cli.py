@@ -20,7 +20,7 @@
     outlooks hook [--apply]
     outlooks config
     outlooks doctor
-    outlooks skill | doc | install    (from pkgskills)
+    outlooks skill | doc | install | uninstall    (from pkgskills)
 
 Each command imports its working module inside the body, so ``--help`` and any
 single command stay cheap. Every setting comes from ``[tool.outlooks]``
