@@ -23,6 +23,8 @@ what a consuming repo has to do about it:
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-30
+
 ### Added
 
 - `outlooks --version` and `outlooks -V` print `outlooks <version>` on one plain line and exit, before any other option or command is read.

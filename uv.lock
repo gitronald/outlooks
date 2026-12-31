@@ -217,7 +217,7 @@ wheels = [
 
 [[package]]
 name = "outlooks"
-version = "0.9.1a0"
+version = "0.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "pkgskills" },
